@@ -2,6 +2,8 @@
 
 **Trace a quantity from a plan to a spreadsheet.** Open a DXF, inspect what each layer contributes, exclude individual objects and price the remaining work. Each Excel line can be traced back to the drawing.
 
+**从 Excel 清单追溯到图纸上的每个计量对象。** 打开 DXF 图纸后，你可以按图层核对面积、长度和构件数量，排除不在计价范围内的图元，再填写单价和损耗率估算费用。导出的清单保留了图层名称和图元编号，方便逐项复核。
+
 [One-page overview (PDF)](docs/Spantrace.pdf) · [English demo guide](docs/en.md) · [中文使用说明](docs/zh-CN.md) · [Example workbook](samples/alder-takeoff.xlsx) · [Verification notes](docs/verification.md)
 
 ![Spantrace showing a dimensioned house plan and seven measured layer groups](docs/cad-main.jpg)
