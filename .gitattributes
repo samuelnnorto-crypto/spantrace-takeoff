@@ -1,6 +1,6 @@
 * text=auto eol=lf
 *.dxf binary
-*.pdf -text
+*.pdf binary
 *.webp -text
 *.woff2 -text
 *.png -text

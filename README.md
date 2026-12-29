@@ -2,7 +2,7 @@
 
 **Trace a quantity from a plan to a spreadsheet.** Open a DXF, inspect what each layer contributes, exclude individual objects and price the remaining work. Each Excel line can be traced back to the drawing.
 
-[English demo guide](docs/en.md) · [中文使用说明](docs/zh-CN.md) · [Example workbook](samples/alder-takeoff.xlsx) · [Verification notes](docs/verification.md)
+[One-page overview (PDF)](docs/Spantrace.pdf) · [English demo guide](docs/en.md) · [中文使用说明](docs/zh-CN.md) · [Example workbook](samples/alder-takeoff.xlsx) · [Verification notes](docs/verification.md)
 
 ![Spantrace showing a dimensioned house plan and seven measured layer groups](docs/cad-main.jpg)
 

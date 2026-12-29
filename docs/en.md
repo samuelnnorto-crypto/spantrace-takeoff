@@ -1,6 +1,6 @@
 # Spantrace · Demo guide
 
-[Project overview](../README.md) · [中文说明](zh-CN.md) · [Sample DXF](../samples/01-alder-house.dxf) · [Sample Excel file](../samples/alder-takeoff.xlsx)
+[Project overview](../README.md) · [One-page overview (PDF)](Spantrace.pdf) · [中文说明](zh-CN.md) · [Sample DXF](../samples/01-alder-house.dxf) · [Sample Excel file](../samples/alder-takeoff.xlsx)
 
 A contractor wants to check which rooms are included in a flooring estimate. This walkthrough starts with the quantity in the schedule, locates the relevant rooms in the drawing and follows a change through to Excel. The project and all prices are fictional.
 

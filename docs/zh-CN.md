@@ -1,6 +1,6 @@
 # Spantrace 中文使用说明
 
-[项目主页](../README.md) · [English demo guide](en.md) · [示例图纸](../samples/01-alder-house.dxf) · [示例工程量清单](../samples/alder-takeoff.xlsx)
+[项目主页](../README.md) · [单页英文介绍（PDF）](Spantrace.pdf) · [English demo guide](en.md) · [示例图纸](../samples/01-alder-house.dxf) · [示例工程量清单](../samples/alder-takeoff.xlsx)
 
 这个工具用来核对二维 CAD 图纸里的面积、长度和构件数量。选中清单里的一项，图上会高亮对应的对象。每个计入或排除的对象都会在 Excel 中留下记录。示例住宅、单价和项目背景均为虚构，适合展示工作流程。
 
