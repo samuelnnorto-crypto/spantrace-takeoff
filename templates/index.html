@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="app" content="spantrace">
+  <meta name="description" content="Interactive quantity takeoff and cost estimates for local DXF plans.">
+  <title>Spantrace · DXF takeoff</title>
+  <link rel="icon" href="/static/mark.svg"><link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img alt="" src="/static/mark.svg">Spantrace</div>
+  <div class="filename">{{ icon('file-text') }}<span id="name">Drawing</span><span id="demo">SAMPLE</span></div>
+  <div class="header-actions">
+    <button aria-label="Help and sample drawings" class="iconbutton" id="help">{{ icon('circle-help') }}</button>
+    <button class="btn secondary" id="open">{{ icon('folder-open') }} Open<span class="extra"> DXF</span></button>
+    <button class="btn primary" id="export" disabled>{{ icon('download') }} Export<span class="extra"> Excel</span></button>
+  </div>
+</header>
+<main>
+  <section id="viewer" aria-label="Plan viewer">
+    <div class="tools">
+      <div class="toolset">
+        <button data-mode="pick" title="Select (V)" aria-label="Select objects" aria-pressed="true">{{ icon('mouse-pointer-2') }}</button>
+        <button data-mode="pan" title="Pan (H)" aria-label="Pan" aria-pressed="false">{{ icon('hand') }}</button>
+        <i></i>
+        <button id="minus" title="Zoom out" aria-label="Zoom out">{{ icon('minus') }}</button>
+        <button id="fit" title="Fit to screen (F)" aria-label="Fit to screen">100%</button>
+        <button id="plus" title="Zoom in" aria-label="Zoom in">{{ icon('plus') }}</button>
+        <button id="frame" title="Fit to screen (F)" aria-label="Fit drawing">{{ icon('maximize') }}</button>
+        <i></i>
+        <button id="labels" title="Show or hide text" aria-label="Show labels" aria-pressed="true">Aa</button>
+        <button id="ref" title="Show or hide reference geometry" aria-label="Show reference geometry" aria-pressed="true">{{ icon('layers') }}</button>
+      </div>
+      <button class="unit" id="configure">{{ icon('ruler') }}<span id="unitLabel">Units</span>{{ icon('chevron-down') }}</button>
+    </div>
+    <div id="sheet" tabindex="0" role="region" aria-label="DXF model. Drag to pan, scroll to zoom, click an entity to inspect.">
+      <svg id="plot" xmlns="http://www.w3.org/2000/svg" aria-label="Drawing geometry"><g id="scene"></g></svg>
+      <div class="loading" id="loading">{{ icon('loader-circle') }} Reading DXF…</div>
+      <div id="empty" hidden><h2>Open a drawing</h2><p>Drop a local DXF or choose one of three samples.</p><button class="btn primary" id="emptyOpen">Open DXF</button></div>
+      <div id="hover" hidden></div>
+    </div>
+    <div class="underlay">
+      <div id="scale"><i></i><span></span></div>
+      <div class="prompt" id="prompt">Scroll to zoom &nbsp;·&nbsp; Drag to pan &nbsp;·&nbsp; Select to inspect</div>
+    </div>
+    <div class="bar">
+      <span class="space">{{ icon('layers') }} Model space</span><span id="meta"></span>
+      <span class="coords mono" id="coords"></span>
+      <button id="notes">{{ icon('info') }}<span>Import notes</span></button>
+    </div>
+    <div id="selection" hidden></div>
+    <button id="mobileList">{{ icon('list') }} Takeoff</button>
+  </section>
+  <aside id="panel">
+    <div class="panel-header"><h1>Quantity takeoff</h1><button title="Measurement settings" id="unitSettings" aria-label="Measurement settings">{{ icon('sliders-horizontal') }}</button><button id="mobileClose" aria-label="Close takeoff">{{ icon('x') }}</button></div>
+    <div id="totals">
+      <div><label>Area</label><strong id="totalArea">—</strong></div>
+      <div><label>Length</label><strong id="totalLength">—</strong></div>
+      <div><label>Count</label><strong id="totalCount">—</strong></div>
+    </div>
+    <nav aria-label="Schedule">
+      <button aria-pressed="true" data-view="takeoff">{{ icon('layers') }} Quantities</button>
+      <button aria-pressed="false" data-view="price">{{ icon('calculator') }} Pricing</button>
+    </nav>
+    <div class="controls" id="qtyBar"><div class="search">{{ icon('search') }}<input type="search" id="filter" placeholder="Filter layers or blocks" aria-label="Filter layers or blocks"></div>
+      <button id="all" title="Toggle all groups">All on</button>
+    </div>
+    <div class="controls" id="costBar" hidden>
+      <label>Currency <select id="currency">{% for c in currencies %}<option>{{ c }}</option>{% endfor %}</select></label><button id="example">Use sample rates</button>
+    </div>
+    <div id="schedule"></div>
+    <div id="pricing" hidden></div>
+    <div class="panel-foot" id="foot"><span id="included">No drawing loaded</span><button id="restore">Reset</button></div>
+    <div class="panel-foot cost" id="priceFoot" hidden><span>Estimate <small id="demoRates"></small></span><strong id="totalPrice">—</strong></div>
+  </aside>
+</main>
+<div id="drop"><div>{{ icon('file-up') }}<h2>Drop a DXF to measure</h2><p>Up to 12 MB · Model space</p></div></div>
+<dialog id="opener">
+  <div class="dialog-top"><h2>Open drawing</h2><button class="close" aria-label="Close">{{ icon('x') }}</button></div>
+  <p>One DXF up to 12 MB. Open model space, measure in 2D. Loading a new plan replaces the current selection and prices.</p>
+  <button id="choose">{{ icon('file-up') }}<span><b>Choose a DXF file</b><small>Or drop a drawing anywhere in the workspace</small></span></button>
+  <input type="file" accept=".dxf" hidden id="input">
+  <h3>Sample plans</h3>
+  {% for sample in samples %}<div class="example"><button data-sample="{{ loop.index0 }}"><span class="mono">0{{ loop.index }}</span>{{ sample }}</button>
+    <a href="/samples/{{ loop.index0 }}" aria-label="Download {{ sample }}" title="Download sample">{{ icon('download') }}</a></div>{% endfor %}
+  <p>For DWG, use Save As in your CAD application to create a DXF. An optional local converter for Windows and AutoCAD is included in the project.</p>
+</dialog>
+<dialog id="settings">
+  <div class="dialog-top"><h2>Drawing settings</h2><button class="close" aria-label="Close">{{ icon('x') }}</button></div>
+  <p id="declared"></p>
+  <form id="settingsForm">
+    <label>One drawing unit equals<select id="unit" required><option value="">Choose a unit</option>
+      {% for key in units %}<option value="{{ key }}">{{ key }}{% if key=='usft' %} · US survey foot{% endif %}</option>{% endfor %}</select></label>
+    <label>Schedule units<select id="system"><option value="metric">Metric · m and m²</option><option value="imperial">Imperial · ft and ft²</option></select></label>
+    <label>Block handling<select id="blockMode">
+      <option value="symbols">Count top-level symbols</option>
+      <option value="unpack">Unpack one level</option>
+      <option value="geometry">Measure all block geometry</option>
+    </select></label>
+    <p>Unpack one level if the entire plan is a single block. Changing the block mode resets object choices and pricing. Changing output units clears unit prices.</p>
+    <button class="btn primary">Apply settings {{ icon('check') }}</button>
+  </form>
+</dialog>
+<dialog id="notice">
+  <div class="dialog-top"><h2>Drawing review</h2><button class="close" aria-label="Close">{{ icon('x') }}</button></div>
+  <div id="issues"></div>
+  <h3>How quantities are counted</h3>
+  <p>Check a group to include it. Select a row to see its objects and change its measurement basis. Select a shape on the plan to exclude it individually. Press F to fit and Esc to clear selection.</p>
+  <p>Areas come from closed planar shapes. Their perimeters are available separately. Open paths contribute length. Blocks are counted at the chosen depth. Hatches start off to avoid counting the same outline twice.</p>
+  <p>Layer names starting with REF-, REF_, DEFPOINTS or XREF- provide context. Overlaps are added independently. Text, line weights and wall thickness do not contribute. Verify all layers and units before using an estimate.</p>
+  <button class="btn secondary" id="openAgain">Open a sample or DXF {{ icon('arrow-right') }}</button>
+</dialog>
+<dialog id="question">
+  <div class="dialog-top"><h2 id="task"></h2><button class="close" aria-label="Close">{{ icon('x') }}</button></div>
+  <p id="why"></p><div class="actions"><button class="btn secondary close">Cancel</button><button class="btn primary" id="agree">Apply</button></div>
+</dialog>
+<div id="toast" hidden role="status"></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
